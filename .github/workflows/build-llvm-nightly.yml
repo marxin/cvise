@@ -11,6 +11,8 @@ on:
 
 # Cancel the workflow if a new one is requested for the same PR/branch, but still test all commits on the master branch.
 env:
+  # Bound socket timeouts so a dead mirror fails fast; RETRY provides the backoff.
+  APT_OPTS: '-o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20'
   RETRY: 'retry() { "$@" || for i in 1 2 3 4; do echo "retrying..."; sleep 30; "$@" && break; done; }; retry'
 
 concurrency:
@@ -26,8 +28,8 @@ jobs:
       image: ubuntu:25.04
 
     steps:
-      - run: ${{ env.RETRY }} apt-get update
-      - run: ${{ env.RETRY }} apt-get -qq install -y gcc g++ wget lsb-release wget software-properties-common gnupg git cmake flex mawk python3-pebble python3-psutil python3-chardet python3-msgspec python3-pytest python3-pytest-mock python3-pytest-subprocess python3-jsonschema python3-zstandard vim unifdef sudo
+      - run: ${{ env.RETRY }} apt-get update --error-on=any ${{ env.APT_OPTS }}
+      - run: ${{ env.RETRY }} apt-get -qq install -y ${{ env.APT_OPTS }} gcc g++ wget lsb-release wget software-properties-common gnupg git cmake flex mawk python3-pebble python3-psutil python3-chardet python3-msgspec python3-pytest python3-pytest-mock python3-pytest-subprocess python3-jsonschema python3-zstandard vim unifdef sudo
       - uses: rui314/setup-mold@v1
         with:
           make-default: false
