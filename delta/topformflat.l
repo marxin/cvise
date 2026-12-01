@@ -44,8 +44,10 @@ int whitespace_end_pos = -1;
 
 %}
 
-/* optimize the scanner for performance */
-%option fast
+/* Flex 2.7.x emits invalid C for -CF ("%option fast") scanners that use
+ * '^' rules, so use the full table (-Cf) instead.  Both table types
+ * produce the same scanner. */
+%option full
 /* dsw: don't define yyunput() */
 %option nounput
 /* support all characters, including UTF-8 */
